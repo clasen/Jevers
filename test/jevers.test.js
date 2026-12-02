@@ -30,7 +30,7 @@ test('decide returns normalized answers from the first model', async () => {
     assert.equal(calls.length, 1);
     assert.deepEqual(calls[0].body.state, ['Payouts failing', { plan: 'pro' }]);
     assert.equal(result.provider, 'typesafe');
-    assert.equal(result.model, 'jev-latest');
+    assert.equal(result.model, 'jev-1.14.0');
     assert.equal(result.answers.department.choice, 'billing');
     assert.equal(result.answers.urgent.confidence.toFixed(2), '0.80');
     assert.deepEqual(result.answers.severity.legend, { 0: 'cosmetic', 1: 'degraded', 2: 'blocked' });
@@ -83,7 +83,7 @@ test('throws UnsupportedInputError when no model takes the input', async () => {
 
 test('mix flags add OpenRouter routes or replace the native one', () => {
     const both = Jevers.new({ mix: { openrouter: true } }).jev();
-    assert.deepEqual(both.routes.map(r => `${r.provider.id}:${r.model}`), ['typesafe:jev-latest', 'openrouter:~typesafe/jev-latest']);
+    assert.deepEqual(both.routes.map(r => `${r.provider.id}:${r.model}`), ['typesafe:jev-1.14.0', 'openrouter:~typesafe/jev-latest']);
 
     const onlyRouter = Jevers.new().jev({ mix: { typesafe: false, openrouter: true } });
     assert.deepEqual(onlyRouter.routes.map(r => r.provider.id), ['openrouter']);

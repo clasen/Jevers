@@ -54,7 +54,7 @@ const result = await Jevers.new()
 ```js
 {
   provider: 'typesafe',
-  model: 'jev-latest',
+  model: 'jev-1.14.0',
   answers: {
     department: { type: 'choice', choice: 'billing', probabilities: { billing: 0.86, technical: 0.14, sales: 0 }, confidence: 0.79 },
     urgent:     { type: 'noul', noul: 0.75, confidence: 0.5 },
@@ -87,7 +87,7 @@ Models that cannot take the input's modalities are skipped. If none can, `decide
 
 | Method | Native route | Input | `mix` routes |
 |---|---|---|---|
-| `.jev()` | TypeSafe `jev-latest` | text, image | `openrouter` |
+| `.jev()` | TypeSafe `jev-1.14.0` | text, image | `openrouter` |
 | `.d1()` | Liquid `d1.2` | text, image | `openrouter` |
 | `.d1Ultra()` | Liquid `d1.3-ultra` | text, image | `openrouter` |
 | `.d12Ultra()` | Liquid `d1.2-ultra` | text, image | `openrouter` |

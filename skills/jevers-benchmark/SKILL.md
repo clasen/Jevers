@@ -31,7 +31,7 @@ Each model runs on its own, sequentially, without fallback. `report` is `{ expec
 
 ```js
 {
-  model: 'jev', provider: 'typesafe', modelId: 'jev-latest',
+  model: 'jev', provider: 'typesafe', modelId: 'jev-1.14.0',
   grades: { verdict: { expected: 'phishing', actual: 'phishing', correct: true, probability: 0.93 } },
   correct: 1, graded: 1, latencyMs: 358, usage: { input_tokens: 120, output_tokens: 12 },
   skipped: null, error: null
