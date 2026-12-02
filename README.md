@@ -382,9 +382,42 @@ node demo/choice.js
 node demo/fallback.js
 node demo/multimodal.js ./photo.jpg
 node demo/benchmark.js
+node demo/chess.js d1Ultra jev
 ```
 
 Each demo loads `.env` from the working directory if present.
+
+### Playing a chess.com bot
+
+`demo/chess.js` opens a separate Brave window on `chess.com/play/computer` with a temporary profile and drives it over the DevTools protocol. You pick the bot and press Play. On each turn the demo reads the position from the page and asks one `choice` question with the legal moves as options; a forced move is played without asking.
+
+```bash
+node demo/chess.js d1Ultra jev             # models in fallback order
+node demo/chess.js d1Ultra --input image   # text (default), image or both
+```
+
+`--input text` sends the moves so far and the FEN. `--input image` sends a 768 px screenshot of the board in their place, and `both` sends everything. Use it against bots only; engine help against people breaks chess.com's fair play rules.
+
+Games from 2 December 2026, one per row, each model playing White against the bot Grook (300):
+
+| Model | Input | Result | Median latency per move |
+|---|---|---|---|
+| `d1Ultra` (d1.3-ultra) | text | Won, mate in 54 moves | 370 ms |
+| `d1Ultra` (d1.3-ultra) | text | Draw, stalemate at move 54 with a rook and two pawns against a bare king | 339 ms |
+| `d1Ultra` (d1.3-ultra) | both | Draw, repetition at move 26 with queen, rook and bishop against king and pawns | 832 ms |
+| `d1Ultra` (d1.3-ultra) | image | Draw, repetition at move 81 with rook and knight against a bare king | 729 ms |
+| `luna` | text | Stopped at move 49 in a won endgame: the model returned `refusal` | 304 ms |
+| `d12Ultra` (d1.2-ultra) | text | Stopped by hand at move 72 with no result | 318 ms |
+| `decider` | text | Stopped by hand at move 27, about ten points of material down | 454 ms |
+| `jev` | text | Lost, mated in 9 moves after giving up the queen | 220 ms |
+
+Notes on the games:
+
+- Winning material was easy for every model except `jev` and `decider`. Finishing was the hard part: each move is one question with no lookahead, so the models walked into stalemate and repetition from won positions.
+- Most moves came back with 10% to 30% probability. The mating move stood out: `Qd3#` came back at 92%.
+- The board image doubled the latency and did not improve play. The model could read the board from the image alone well enough to win material, then gave away its queen. Grook's games use a themed piece set, which is harder to read than standard pieces.
+- `luna` refused the same position on three more tries. Jevers returns a refusal as the answer, so attaching a second model does not cover it.
+- One game per row is a small sample, and results will vary between runs.
 
 ## License
 
