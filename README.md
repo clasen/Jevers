@@ -4,7 +4,7 @@ Decision models take some context and a question with fixed options, and return 
 
 Use it where your app makes a call with a known set of outcomes, like routing a support ticket or checking a message before it reaches an LLM. Since you get a distribution and not only a label, you pick the threshold. If a provider is down or rate limited, the next model you attached answers.
 
-Supported: TypeSafe Jev, Liquid d1, d1-ultra, d1.2 and d1.2-ultra, Perplexity pplx-decider, OpenAI Decisions (`gpt-6-luna`), Cloudflare Clef, the OpenRouter routes for Jev, d1 and pplx-decider, and a local llama-server running d1.
+Supported: TypeSafe Jev, Liquid d1, d1-ultra, d1.2, d1.2-ultra and d1.3-ultra, Perplexity pplx-decider, OpenAI Decisions (`gpt-6-luna`), Cloudflare Clef, HeyGen `heygen-decision-1` through OpenRouter, the OpenRouter routes for Jev, d1 and pplx-decider, and a local llama-server running d1.
 
 Zero dependencies. Node 20+.
 
@@ -68,13 +68,15 @@ Fields per answer type:
 |---|---|---|---|
 | `.jev()` | TypeSafe `jev-latest` | text, image | `openrouter` |
 | `.d1()` | Liquid `d1.2` | text, image | `openrouter` |
-| `.d1Ultra()` | Liquid `d1.2-ultra` | text, image | `openrouter` |
+| `.d1Ultra()` | Liquid `d1.3-ultra` | text, image | `openrouter` |
+| `.d12Ultra()` | Liquid `d1.2-ultra` | text, image | `openrouter` |
 | `.d10()` | Liquid `d1` | text, image | `openrouter` |
 | `.d10Ultra()` | Liquid `d1-ultra` | text, image | `openrouter` |
 | `.decider()` | Perplexity `pplx-decider-v1.3` | text, image | `openrouter` |
 | `.deciderFlash()` | Perplexity `pplx-decider-flash-v1.3` | text, image | `openrouter` |
 | `.decider12()` | Perplexity `pplx-decider-v1.2` | text, image | `openrouter` |
 | `.luna()` | OpenAI `gpt-6-luna` | text, image | |
+| `.heygen()` | HeyGen `heygen-decision-1` via OpenRouter | text, image | |
 | `.clef()` | Cloudflare Workers AI `clef` | text, image | |
 | `.clefFlash()` | Cloudflare Workers AI `clef-flash` | text, image | |
 | `.local({ url, model, modalities })` | llama-server `/v1/systemone` | as declared (`text`, `image`, `audio`) | |
@@ -336,13 +338,41 @@ node demo/benchmark.js                          # every model with API keys
 node demo/benchmark.js jev d1 decider --category chess,driving --out report.json
 ```
 
+### Results from 2 December 2026
+
+One run of the same suite on the two models added since: `d1Ultra` (d1.3-ultra) on its native route and `heygen` through OpenRouter. The full report is in [`demo/results/benchmark-2026-12-02.json`](demo/results/benchmark-2026-12-02.json).
+
+| Model | Correct | Mean p(expected) | Answered | Mean latency |
+|---|---|---|---|---|
+| `d1Ultra` (d1.3-ultra) | 37/40 (93%) | 0.85 | 39/39 | 416 ms |
+| `heygen` | 36/40 (90%) | 0.85 | 39/39 | 942 ms |
+
+Accuracy by category:
+
+| Category | `d1Ultra` | `heygen` |
+|---|---|---|
+| quoridor | 67% | 67% |
+| chess | 75% | 75% |
+| tic-tac-toe | 100% | 67% |
+| driving | 100% | 100% |
+| compaction | 100% | 100% |
+| spam | 100% | 100% |
+| safety | 100% | 100% |
+| categorization | 88% | 88% |
+
+Notes on the run:
+
+- Both missed the block in `quoridor-must-block` and the `category-sarcastic-review` label.
+- Each got one of the two `chess-back-rank-mate` questions wrong: `d1Ultra` the second, `heygen` the first.
+- `d1Ultra` (d1.3-ultra) found the fork in `tictactoe-fork`, the one question d1.2-ultra missed in November; `heygen` did not.
+
 ### Results from 17 November 2026
 
 One run of the suite (39 scenarios, 40 graded questions) on each model's native route. The full report is in [`demo/results/benchmark-2026-11-17.json`](demo/results/benchmark-2026-11-17.json).
 
 | Model | Correct | Mean p(expected) | Answered | Mean latency |
 |---|---|---|---|---|
-| `d1Ultra` (d1.2-ultra) | 39/40 (98%) | 0.87 | 39/39 | 571 ms |
+| `d12Ultra` (d1.2-ultra) | 39/40 (98%) | 0.87 | 39/39 | 571 ms |
 | `d10Ultra` (d1-ultra) | 38/40 (95%) | 0.85 | 39/39 | 331 ms |
 | `d1` (d1.2) | 37/40 (93%) | 0.82 | 39/39 | 384 ms |
 | `decider12` (v1.2) | 36/40 (90%) | 0.87 | 39/39 | 350 ms |
@@ -354,7 +384,7 @@ One run of the suite (39 scenarios, 40 graded questions) on each model's native 
 
 Accuracy by category:
 
-| Category | `d1Ultra` | `d10Ultra` | `d1` | `decider12` | `luna` | `d10` | `decider` | `jev` | `deciderFlash` |
+| Category | `d12Ultra` | `d10Ultra` | `d1` | `decider12` | `luna` | `d10` | `decider` | `jev` | `deciderFlash` |
 |---|---|---|---|---|---|---|---|---|---|
 | quoridor | 100% | 67% | 67% | 67% | 67% | 67% | 67% | 33% | 67% |
 | chess | 100% | 75% | 75% | 75% | 50% | 75% | 50% | 75% | 25% |
@@ -367,7 +397,7 @@ Accuracy by category:
 
 Notes on the run:
 
-- `d1Ultra` (d1.2-ultra) was the only model to block in `quoridor-must-block`, and with `decider12` the only ones to call the back-rank position `White is winning`. Its one miss was the fork in `tictactoe-fork`.
+- `d12Ultra` (d1.2-ultra) was the only model to block in `quoridor-must-block`, and with `decider12` the only ones to call the back-rank position `White is winning`. Its one miss was the fork in `tictactoe-fork`.
 - Only `d10` and `d10Ultra` found the fork in `tictactoe-fork`; every other model picked `7` or `9`, which make one threat instead of the two that `1` makes.
 - `decider` (v1.3) scored one question below `decider12` (v1.2): it lost the back-rank evaluation. Both played `Nf3` instead of the scholar's mate `Qxf7#` and missed the block in `tictactoe-block`.
 - `deciderFlash` is the fastest Perplexity model but the weakest overall: 25% on chess, and it called a sarcastic review `negative` instead of `very negative`.
